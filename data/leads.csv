@@ -1,0 +1,103 @@
+first_name,last_name,email,company,title,phone,website,source
+Ava,Shah,Ava.Shah80@example.com,Northstar Labs,VP of Sales,+1 (555) 080-2960,https://www.northstarlabs.com,webinar
+ NOAH ,Miller,Noah.Miller81@sample.org,Brightside Health,Marketing Director,+1 (555) 081-2997,https://www.brightsidehealth.com,Website form
+Arjun,Davis,Arjun.Davis67@mail.invalid,Juniper Works,Operations Lead,+1 (555) 067-2479,https://www.juniperworks.com,trade show
+Missing,Contact,,No Email Inc,Lead,,,import
+Mia,Taylor,Mia.Taylor82@demo.test,Acme Analytics,Founder,+1 (555) 082-3034,https://www.acmeanalytics.com,Referral
+Kai,Wilson,Kai.Wilson33@sample.org, GREENFIELD FOODS ,Marketing Director,+1 (555) 033-1221,https://www.greenfieldfoods.com,Website form
+Ravi,Clark,RAVI.CLARK77@SAMPLE.ORG , JUNIPER WORKS ,IT Manager,+1 (555) 077-2849,https://www.juniperworks.com,Website form
+Zoe,Khan,Zoe.Khan64@example.com,Orbit Systems,VP of Sales,+1 (555) 064-2368,https://www.orbitsystems.com,webinar
+ ETHAN ,Das,Ethan.Das45@sample.org,Cedar & Co,IT Manager,+1 (555) 045-1665,https://www.cedarco.com,Website form
+Maya,Moore,MAYA.MOORE28@EXAMPLE.COM ,Vertex Cloud,Head of Growth,+1 (555) 028-1036,https://www.vertexcloud.com,webinar
+Leo,Garcia,Leo.Garcia69@sample.org,Maple Robotics,IT Manager,+1 (555) 069-2553,https://www.maplerobotics.com,Website form
+ LIAM ,Patel,LIAM.PATEL63@MAIL.INVALID ,Greenfield Foods,Chief Technology Officer,+1 (555) 063-2331,https://www.greenfieldfoods.com,trade show
+Ethan,Das,Ethan.Das65@sample.org,Cedar & Co,Marketing Director,,https://www.cedarco.com,Website form
+Omar,Ali,Omar.Ali51@mail.invalid,Brightside Health,Operations Lead,+1 (555) 051-1887,,trade show
+Mia,Taylor,Mia.Taylor22@demo.test, ACME ANALYTICS ,Product Manager,+1 (555) 022-0814,https://www.acmeanalytics.com,Referral
+Kai,Wilson,Kai.Wilson13@sample.org,Greenfield Foods,IT Manager,,https://www.greenfieldfoods.com,Website form
+Zoe,Khan,Zoe.Khan24@example.com,Orbit Systems,VP of Sales,+1 (555) 024-0888,https://www.orbitsystems.com,webinar
+Leo,Garcia,  leo.garcia9@sample.org ,Maple Robotics,Marketing Director,+1 (555) 009-0333,https://www.maplerobotics.com,Website form
+Ravi,Clark,Ravi.Clark37@sample.org,Juniper Works,IT Manager,+1 (555) 037-1369,https://www.juniperworks.com,Website form
+Isha,Kim,Isha.Kim66@demo.test, BLUEBIRD FINANCE ,Founder,+1 (555) 066-2442,https://www.bluebirdfinance.com,Referral
+Sara,Bose,Sara.Bose34@demo.test,Orbit Systems,Founder,+1 (555) 034-1258,,Referral
+Ella,Brown,Ella.Brown52@example.com,Acme Analytics,Head of Growth,,https://www.acmeanalytics.com,webinar
+Nina,Roy,Nina.Roy10@demo.test,Northstar Labs,Founder,+1 (555) 010-0370,https://www.northstarlabs.com,Referral
+Kai,Wilson,Kai.Wilson53@sample.org,Greenfield Foods,IT Manager,+1 (555) 053-1961,https://www.greenfieldfoods.com,Website form
+Noah,Miller,Noah.Miller61@sample.org,Brightside Health,IT Manager,+1 (555) 061-2257,https://www.brightsidehealth.com,Website form
+Mia,Taylor,Mia.Taylor62@demo.test,Acme Analytics,Product Manager,+1 (555) 062-2294,https://www.acmeanalytics.com,Referral
+ AVA ,Shah,AVA.SHAH0@EXAMPLE.COM , NORTHSTAR LABS ,,,,webinar
+Nina,Roy,Nina.Roy30@demo.test,Northstar Labs,Product Manager,+1 (555) 030-1110,https://www.northstarlabs.com,Referral
+Ella,Brown,  ella.brown12@example.com ,Acme Analytics,,+1 (555) 012-0444,https://www.acmeanalytics.com,webinar
+Liam,Patel,Liam.Patel23@mail.invalid,Greenfield Foods,Chief Technology Officer,+1 (555) 023-0851,https://www.greenfieldfoods.com,trade show
+June,Chen,June.Chen58@demo.test,Vertex Cloud,Founder,+1 (555) 058-2146,https://www.vertexcloud.com,Referral
+Nina,Roy,Nina.Roy50@demo.test,Northstar Labs,Founder,+1 (555) 050-1850,https://www.northstarlabs.com,Referral
+Isha,Kim,  isha.kim6@demo.test ,Bluebird Finance,,+1 (555) 006-0222,https://www.bluebirdfinance.com,Referral
+Kai,Wilson,  kai.wilson33@sample.org , GREENFIELD FOODS ,Marketing Director,+1 (555) 033-1221,https://www.greenfieldfoods.com,Website form
+June,Chen,June.Chen78@demo.test,Vertex Cloud,Product Manager,,https://www.vertexcloud.com,Referral
+Maya,Moore,Maya.Moore8@example.com,Vertex Cloud,VP of Sales,+1 (555) 008-0296,https://www.vertexcloud.com,webinar
+Liam,Patel,Liam.Patel43@mail.invalid,Greenfield Foods,Operations Lead,+1 (555) 043-1591,https://www.greenfieldfoods.com,trade show
+Noah,Miller,Noah.Miller41@sample.org,Brightside Health,Marketing Director,+1 (555) 041-1517,https://www.brightsidehealth.com,Website form
+Ethan,Das,Ethan.Das85@sample.org,Cedar & Co,IT Manager,+1 (555) 085-3145,,Website form
+Arjun,Davis,Arjun.Davis47@mail.invalid,Juniper Works,Chief Technology Officer,+1 (555) 047-1739,https://www.juniperworks.com,trade show
+Noah,Miller,  noah.miller21@sample.org ,Brightside Health,IT Manager,+1 (555) 021-0777,https://www.brightsidehealth.com,Website form
+ SARA ,Bose,Sara.Bose54@demo.test,Orbit Systems,Product Manager,+1 (555) 054-1998,https://www.orbitsystems.com,Referral
+Isha,Kim,Isha.Kim26@demo.test,Bluebird Finance,Founder,,https://www.bluebirdfinance.com,Referral
+Ethan,Das,Ethan.Das5@sample.org,Cedar & Co,IT Manager,+1 (555) 005-0185,https://www.cedarco.com,Website form
+Bad,Email,not-an-email,Broken Co,Lead,123,,import
+Isha,Kim,Isha.Kim6@demo.test,Bluebird Finance,Product Manager,+1 (555) 006-0222,https://www.bluebirdfinance.com,Referral
+Theo,Singh,  theo.singh15@mail.invalid ,Cedar & Co,Chief Technology Officer,+1 (555) 015-0555,https://www.cedarco.com,trade show
+Ethan,Das,Ethan.Das25@sample.org,Cedar & Co,Marketing Director,+1 (555) 025-0925,https://www.cedarco.com,Website form
+Liam,Patel,Liam.Patel83@mail.invalid,Greenfield Foods,Operations Lead,+1 (555) 083-3071,https://www.greenfieldfoods.com,trade show
+Max,Lopez,Max.Lopez59@mail.invalid,Maple Robotics,Operations Lead,+1 (555) 059-2183,https://www.maplerobotics.com,trade show
+Omar,Ali,Omar.Ali71@mail.invalid,Brightside Health,Chief Technology Officer,+1 (555) 071-2627,https://www.brightsidehealth.com,trade show
+Maya,Moore,Maya.Moore68@example.com,Vertex Cloud,Head of Growth,+1 (555) 068-2516,,webinar
+ ELLA ,Brown,Ella.Brown72@example.com,Acme Analytics,VP of Sales,+1 (555) 072-2664,https://www.acmeanalytics.com,webinar
+June,Chen,June.Chen38@demo.test,Vertex Cloud,,+1 (555) 038-1406,https://www.vertexcloud.com,Referral
+Liam,Patel,  liam.patel3@mail.invalid ,Greenfield Foods,Operations Lead,+1 (555) 003-0111,https://www.greenfieldfoods.com,trade show
+Max,Lopez,Max.Lopez39@mail.invalid,Maple Robotics,Chief Technology Officer,,https://www.maplerobotics.com,trade show
+Sara,Bose,SARA.BOSE14@DEMO.TEST ,Orbit Systems,Product Manager,+1 (555) 014-0518,https://www.orbitsystems.com,Referral
+Ava,Shah,Ava.Shah20@example.com,Northstar Labs,Head of Growth,+1 (555) 020-0740,https://www.northstarlabs.com,webinar
+Ravi,Clark,Ravi.Clark17@sample.org,Juniper Works,Marketing Director,+1 (555) 017-0629,,Website form
+Liam,Patel,Liam.Patel3@mail.invalid,Greenfield Foods,Operations Lead,+1 (555) 003-0111,https://www.greenfieldfoods.com,trade show
+Omar,Ali,Omar.Ali11@mail.invalid, BRIGHTSIDE HEALTH ,Operations Lead,+1 (555) 011-0407,https://www.brightsidehealth.com,trade show
+Ravi,Clark,Ravi.Clark57@sample.org,Juniper Works,,+1 (555) 057-2109,https://www.juniperworks.com,Website form
+Zoe,Khan,Zoe.Khan44@example.com, ORBIT SYSTEMS ,Head of Growth,+1 (555) 044-1628,https://www.orbitsystems.com,webinar
+ JUNE ,Chen,June.Chen18@demo.test,Vertex Cloud,Founder,+1 (555) 018-0666,https://www.vertexcloud.com,Referral
+Ella,Brown,Ella.Brown12@example.com,Acme Analytics,Head of Growth,+1 (555) 012-0444,https://www.acmeanalytics.com,webinar
+Anya,Mehta,Anya.Mehta76@example.com,Bluebird Finance,,+1 (555) 076-2812,https://www.bluebirdfinance.com,webinar
+Isha,Kim,Isha.Kim86@demo.test,Bluebird Finance,Product Manager,+1 (555) 086-3182,https://www.bluebirdfinance.com,Referral
+Anya,Mehta,Anya.Mehta16@example.com,Bluebird Finance,VP of Sales,+1 (555) 016-0592,https://www.bluebirdfinance.com,webinar
+Ava,Shah,Ava.Shah60@example.com,Northstar Labs,Head of Growth,+1 (555) 060-2220,https://www.northstarlabs.com,webinar
+Isha,Kim,Isha.Kim46@demo.test,Bluebird Finance,Product Manager,+1 (555) 046-1702,https://www.bluebirdfinance.com,Referral
+ LEO ,Garcia,Leo.Garcia9@sample.org,Maple Robotics,Marketing Director,+1 (555) 009-0333,https://www.maplerobotics.com,Website form
+ ARJUN ,Davis,Arjun.Davis27@mail.invalid,Juniper Works,Operations Lead,+1 (555) 027-0999,https://www.juniperworks.com,trade show
+June,Chen,  june.chen18@demo.test ,Vertex Cloud,,+1 (555) 018-0666,https://www.vertexcloud.com,Referral
+Theo,Singh,Theo.Singh55@mail.invalid, CEDAR & CO ,Chief Technology Officer,+1 (555) 055-2035,https://www.cedarco.com,trade show
+Zoe,Khan,Zoe.Khan4@example.com,Orbit Systems,Head of Growth,+1 (555) 004-0148,https://www.orbitsystems.com,webinar
+Theo,Singh,Theo.Singh75@mail.invalid,Cedar & Co,Operations Lead,+1 (555) 075-2775,https://www.cedarco.com,trade show
+Theo,Singh,Theo.Singh15@mail.invalid,Cedar & Co,Chief Technology Officer,+1 (555) 015-0555,https://www.cedarco.com,trade show
+Arjun,Davis,ARJUN.DAVIS7@MAIL.INVALID ,Juniper Works,Chief Technology Officer,+1 (555) 007-0259,https://www.juniperworks.com,trade show
+Sara,Bose,Sara.Bose74@demo.test,Orbit Systems,Founder,+1 (555) 074-2738,https://www.orbitsystems.com,Referral
+Max,Lopez,Max.Lopez79@mail.invalid,Maple Robotics,Chief Technology Officer,+1 (555) 079-2923,https://www.maplerobotics.com,trade show
+Ella,Brown,Ella.Brown32@example.com,Acme Analytics,VP of Sales,+1 (555) 032-1184,https://www.acmeanalytics.com,webinar
+Nina,Roy,  nina.roy30@demo.test ,Northstar Labs,,+1 (555) 030-1110,https://www.northstarlabs.com,Referral
+Ava,Shah,Ava.Shah40@example.com,Northstar Labs,VP of Sales,+1 (555) 040-1480,https://www.northstarlabs.com,webinar
+Arjun,Davis,Arjun.Davis87@mail.invalid,Juniper Works,Chief Technology Officer,+1 (555) 087-3219,https://www.juniperworks.com,trade show
+Max,Lopez,Max.Lopez19@mail.invalid,Maple Robotics,,+1 (555) 019-0703,https://www.maplerobotics.com,trade show
+Anya,Mehta,ANYA.MEHTA56@EXAMPLE.COM ,Bluebird Finance,VP of Sales,+1 (555) 056-2072,https://www.bluebirdfinance.com,webinar
+Mia,Taylor,Mia.Taylor2@demo.test,Acme Analytics,Founder,+1 (555) 002-0074,https://www.acmeanalytics.com,Referral
+Zoe,Khan,ZOE.KHAN84@EXAMPLE.COM ,Orbit Systems,Head of Growth,+1 (555) 084-3108,https://www.orbitsystems.com,webinar
+Omar,Ali,Omar.Ali31@mail.invalid,Brightside Health,Chief Technology Officer,+1 (555) 031-1147,https://www.brightsidehealth.com,trade show
+Noah,Miller,Noah.Miller1@sample.org,Brightside Health,Marketing Director,+1 (555) 001-0037,https://www.brightsidehealth.com,Website form
+Zoe,Khan,  zoe.khan24@example.com ,Orbit Systems,,+1 (555) 024-0888,https://www.orbitsystems.com,webinar
+Arjun,Davis,  arjun.davis27@mail.invalid ,Juniper Works,Operations Lead,+1 (555) 027-0999,https://www.juniperworks.com,trade show
+Theo,Singh,THEO.SINGH35@MAIL.INVALID ,Cedar & Co,Operations Lead,+1 (555) 035-1295,https://www.cedarco.com,trade show
+Nina,Roy,NINA.ROY70@DEMO.TEST ,Northstar Labs,Product Manager,+1 (555) 070-2590,https://www.northstarlabs.com,Referral
+ ANYA ,Mehta,Anya.Mehta36@example.com,Bluebird Finance,Head of Growth,+1 (555) 036-1332,https://www.bluebirdfinance.com,webinar
+Ava,Shah,  ava.shah0@example.com , NORTHSTAR LABS ,,,,webinar
+Kai,Wilson,Kai.Wilson73@sample.org,Greenfield Foods,Marketing Director,+1 (555) 073-2701,https://www.greenfieldfoods.com,Website form
+Leo,Garcia,LEO.GARCIA49@SAMPLE.ORG ,Maple Robotics,Marketing Director,+1 (555) 049-1813,https://www.maplerobotics.com,Website form
+Noah,Miller,NOAH.MILLER21@SAMPLE.ORG ,Brightside Health,IT Manager,+1 (555) 021-0777,https://www.brightsidehealth.com,Website form
+Leo,Garcia,Leo.Garcia29@sample.org,Maple Robotics,IT Manager,+1 (555) 029-1073,https://www.maplerobotics.com,Website form
+Mia,Taylor,MIA.TAYLOR42@DEMO.TEST ,Acme Analytics,Founder,+1 (555) 042-1554,https://www.acmeanalytics.com,Referral
+Maya,Moore,Maya.Moore48@example.com,Vertex Cloud,VP of Sales,+1 (555) 048-1776,https://www.vertexcloud.com,webinar
