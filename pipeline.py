@@ -4,8 +4,10 @@ import csv, json, logging, os, re, sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
+from dotenv import load_dotenv
 
 BASE = Path(__file__).parent
+load_dotenv(BASE / ".env")
 DATA = BASE / "data"
 DB_PATH = Path(os.getenv("LEADFLOW_DB", str(DATA / "leads.db")))
 CSV_PATH = Path(os.getenv("LEADFLOW_CSV", str(DATA / "leads.csv")))
@@ -52,26 +54,68 @@ def mock_enrich(lead: dict) -> dict:
     domain = lead["email"].split("@", 1)[1]
     return {"industry": segment, "company_domain": domain, "enrichment_source": "mock-v1"}
 
-def draft_email(lead: dict) -> str:
-    """Use OpenAI when configured; otherwise provide a safe deterministic draft."""
-    api_key = os.getenv("OPENAI_API_KEY")
-    if api_key:
-        try:
-            from openai import OpenAI
-            client = OpenAI(api_key=api_key)
-            response = client.responses.create(
-                model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-                input=f"Write a concise, friendly first-touch B2B email (under 90 words). Do not invent facts or make claims. Address {lead['first_name']} at {lead['company']}; mention their role only if present ({lead['title']}). Add a low-pressure question. Return only subject and email body.",
-            )
-            return response.output_text.strip()
-        except Exception as exc:
-            logger.exception("LLM draft failed for %s; using fallback", lead["email"])
-            return f"Subject: A quick introduction\n\nHi {lead['first_name']},\n\nI came across {lead['company']} and wanted to introduce myself. Would you be open to a short conversation about your current priorities?\n\nBest,\nYour Name\n\n[Fallback draft: LLM error: {type(exc).__name__}]"
-    return f"Subject: A quick introduction\n\nHi {lead['first_name']},\n\nI came across {lead['company']} and wanted to introduce myself. Would you be open to a short conversation about your current priorities?\n\nBest,\nYour Name"
+def draft_email(lead: dict, client=None) -> str:
+    """Draft one grounded email with the OpenAI Responses API; never send it."""
+    if client is None:
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise RuntimeError("OPENAI_API_KEY is not configured; no ChatGPT draft was created")
+        from openai import OpenAI
+        client = OpenAI(api_key=api_key)
+    context = {key: lead.get(key) for key in (
+        "first_name", "last_name", "email", "company", "title", "website", "source",
+        "industry", "company_domain", "enrichment_source",
+    )}
+    response = client.responses.create(
+        model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+        instructions=(
+            "You write a concise, relevant first-touch B2B email for a human to review. "
+            "Use only the supplied lead facts. Do not invent company activity, personal details, "
+            "prior contact, results, or product claims. Keep the body under 100 words, friendly, "
+            "professional, and low-pressure. Return a subject line followed by a blank line and body."
+        ),
+        input="Draft an email for this lead using the supplied verified and mock-enriched details:\n"
+              + json.dumps(context, ensure_ascii=False),
+    )
+    draft = response.output_text.strip()
+    if not draft:
+        raise RuntimeError("OpenAI returned an empty email draft")
+    return draft
+
+def write_draft_file(run_id: str, stats: dict, drafted: list[dict], draft_errors: list[dict]) -> Path:
+    """Save all successful drafts and per-lead generation errors in one run artifact."""
+    folder = BASE / "drafts"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"email_drafts_{run_id}.md"
+    lines = [
+        "# LeadFlow email drafts", "", f"Run: `{run_id}`", "",
+        f"- Input rows: {stats['input_rows']}",
+        f"- Unique leads: {stats['processed']}",
+        f"- Duplicates merged: {stats['duplicates_removed']}",
+        f"- Drafts awaiting approval: {len(drafted)}", "",
+        "> Every email below is a draft only. Review and approve it before any sending.", "",
+    ]
+    for lead in drafted:
+        lines.extend([
+            "---", "", f"## {lead['first_name']} {lead['last_name']} — {lead['company']}", "",
+            f"- To: {lead['email']}",
+            f"- Role: {lead['title'] or 'Not provided'}",
+            f"- Industry: {lead['industry']}",
+            f"- Source: {lead['source'] or 'Not provided'}",
+            "- Status: `pending_approval`", "", lead["email_draft"], "",
+        ])
+    if draft_errors:
+        lines.extend(["---", "", "## Draft generation failures", ""])
+        for item in draft_errors:
+            lines.append(f"- {item['email']}: {item['reason']}")
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+    logger.info("draft artifact created: %s", path)
+    return path
 
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("""CREATE TABLE IF NOT EXISTS leads (
       email TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, company TEXT NOT NULL,
@@ -88,20 +132,21 @@ def connect() -> sqlite3.Connection:
 def run_pipeline(csv_path: Path | str = CSV_PATH, db_path: Path | str | None = None) -> dict:
     global DB_PATH
     if db_path is not None: DB_PATH = Path(db_path)
-    stats = {"input_rows": 0, "valid_rows": 0, "duplicates_removed": 0, "processed": 0, "failures": 0}
+    stats = {"input_rows": 0, "valid_rows": 0, "duplicates_removed": 0, "processed": 0, "drafted": 0, "failures": 0}
     conn = None
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    drafted = []
+    draft_errors = []
+    failures_to_store = []
+    leads_to_store = []
     try:
-        conn = connect()
-        # Each run reflects the current input, removing stale records/failures from prior runs.
-        conn.execute("DELETE FROM leads")
-        conn.execute("DELETE FROM failures")
         winners: dict[str, tuple[dict, int]] = {}
         with Path(csv_path).open(newline="", encoding="utf-8-sig") as f:
             for row_num, row in enumerate(csv.DictReader(f), start=2):
                 stats["input_rows"] += 1
                 lead, error = normalize(row, row_num)
                 if error:
-                    conn.execute("INSERT INTO failures(row_num,email,reason,created_at) VALUES(?,?,?,?)", (row_num, row.get("email", ""), error, datetime.now(timezone.utc).isoformat()))
+                    failures_to_store.append((row_num, row.get("email", ""), error))
                     stats["failures"] += 1
                     logger.warning("row=%d rejected: %s", row_num, error)
                     continue
@@ -113,18 +158,62 @@ def run_pipeline(csv_path: Path | str = CSV_PATH, db_path: Path | str | None = N
                     winners[key] = ({k: (lead[k] or existing[k]) for k in FIELDS}, row_num)
                 else:
                     winners[key] = (lead, row_num)
+        client = None
+        api_key = os.getenv("OPENAI_API_KEY")
+        if api_key:
+            from openai import OpenAI
+            client = OpenAI(api_key=api_key)
+        else:
+            reason = "OPENAI_API_KEY is not configured; add it to .env to create ChatGPT drafts"
+            logger.error(reason)
+            draft_errors.append({"email": "All leads", "reason": reason})
+            failures_to_store.append((None, "", reason))
+            stats["failures"] += 1
+        stopped_status = None
         for lead, row_num in winners.values():
-            try:
-                enriched = {**lead, **mock_enrich(lead)}
-                draft = draft_email(enriched)
-                conn.execute("""INSERT INTO leads(email,first_name,last_name,company,title,phone,website,source,industry,company_domain,enrichment_source,email_draft,email_status,updated_at)
-                VALUES(:email,:first_name,:last_name,:company,:title,:phone,:website,:source,:industry,:company_domain,:enrichment_source,:email_draft,'pending_approval',:updated_at)""", {**enriched, "email_draft": draft, "updated_at": datetime.now(timezone.utc).isoformat()})
-                stats["processed"] += 1
-            except Exception as exc:
-                conn.execute("INSERT INTO failures(row_num,email,reason,created_at) VALUES(?,?,?,?)", (row_num, lead.get("email", ""), f"processing error: {type(exc).__name__}: {exc}", datetime.now(timezone.utc).isoformat()))
-                stats["failures"] += 1
-                logger.exception("record processing failed: %s", lead.get("email"))
-        conn.commit()
+            enriched = {**lead, **mock_enrich(lead)}
+            draft = ""
+            email_status = "draft_failed"
+            if client:
+                if stopped_status is not None:
+                    reason = f"draft skipped after OpenAI returned HTTP {stopped_status}"
+                    draft_errors.append({"email": lead.get("email", ""), "reason": reason})
+                    failures_to_store.append((row_num, lead.get("email", ""), reason))
+                    stats["failures"] += 1
+                else:
+                    try:
+                        draft = draft_email(enriched, client=client)
+                        email_status = "pending_approval"
+                        drafted.append({**enriched, "email_draft": draft})
+                        stats["drafted"] += 1
+                    except Exception as exc:
+                        reason = f"draft error: {type(exc).__name__}: {exc}"
+                        draft_errors.append({"email": lead.get("email", ""), "reason": reason})
+                        failures_to_store.append((row_num, lead.get("email", ""), reason))
+                        stats["failures"] += 1
+                        logger.exception("email draft failed: %s", lead.get("email"))
+                        status_code = getattr(exc, "status_code", None)
+                        if status_code in (401, 403, 429):
+                            stopped_status = status_code
+            leads_to_store.append({
+                **enriched,
+                "email_draft": draft,
+                "email_status": email_status,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            })
+        stats["processed"] = len(leads_to_store)
+        conn = connect()
+        conn.execute("DELETE FROM leads")
+        conn.execute("DELETE FROM failures")
+        for row_num, email, reason in failures_to_store:
+            conn.execute(
+                "INSERT INTO failures(row_num,email,reason,created_at) VALUES(?,?,?,?)",
+                (row_num, email, reason, datetime.now(timezone.utc).isoformat()),
+            )
+        conn.executemany("""INSERT INTO leads(email,first_name,last_name,company,title,phone,website,source,industry,company_domain,enrichment_source,email_draft,email_status,updated_at)
+        VALUES(:email,:first_name,:last_name,:company,:title,:phone,:website,:source,:industry,:company_domain,:enrichment_source,:email_draft,:email_status,:updated_at)""", leads_to_store)
+        draft_path = write_draft_file(run_id, stats, drafted, draft_errors)
+        stats["draft_file"] = str(draft_path)
         conn.execute("INSERT OR REPLACE INTO run_stats(id,payload) VALUES(1,?)", (json.dumps(stats),))
         conn.commit()
         logger.info("pipeline completed: %s", json.dumps(stats))
@@ -138,12 +227,37 @@ def run_pipeline(csv_path: Path | str = CSV_PATH, db_path: Path | str | None = N
 
 def read_dashboard(db_path: Path | str | None = None) -> tuple[dict, list[dict], list[dict]]:
     path = Path(db_path) if db_path else DB_PATH
-    if not path.exists(): return {"processed": 0, "duplicates_removed": 0, "failures": 0, "input_rows": 0, "pending_approval": 0}, [], []
-    conn = sqlite3.connect(path); conn.row_factory = sqlite3.Row
+    if not path.exists():
+        return {
+            "processed": 0,
+            "duplicates_removed": 0,
+            "failures": 0,
+            "input_rows": 0,
+            "valid_rows": 0,
+            "drafted": 0,
+            "draft_file": "",
+            "pending_approval": 0,
+            "approved": 0,
+        }, [], []
+    conn = sqlite3.connect(path, timeout=30); conn.row_factory = sqlite3.Row
     leads = [dict(r) for r in conn.execute("SELECT * FROM leads ORDER BY company, first_name")]
     failures = [dict(r) for r in conn.execute("SELECT * FROM failures ORDER BY id")]
     row = conn.execute("SELECT payload FROM run_stats WHERE id=1").fetchone()
     saved_stats = json.loads(row[0]) if row else {}
     conn.close()
-    return {"processed": len(leads), "duplicates_removed": saved_stats.get("duplicates_removed", 0), "failures": len(failures), "input_rows": saved_stats.get("input_rows", 0), "pending_approval": sum(r["email_status"] == "pending_approval" for r in leads)}, leads, failures
+    return {"processed": len(leads), "duplicates_removed": saved_stats.get("duplicates_removed", 0), "failures": len(failures), "input_rows": saved_stats.get("input_rows", 0), "valid_rows": saved_stats.get("valid_rows", 0), "drafted": saved_stats.get("drafted", 0), "draft_file": saved_stats.get("draft_file", ""), "pending_approval": sum(r["email_status"] == "pending_approval" for r in leads), "approved": sum(r["email_status"] == "approved" for r in leads)}, leads, failures
+
+def approve_draft(email: str, db_path: Path | str | None = None) -> bool:
+    """Record human approval; this function does not send email."""
+    path = Path(db_path) if db_path else DB_PATH
+    if not path.exists():
+        return False
+    conn = sqlite3.connect(path, timeout=30)
+    cursor = conn.execute("UPDATE leads SET email_status='approved' WHERE email=? AND email_status='pending_approval' AND email_draft != ''", (email,))
+    conn.commit()
+    changed = cursor.rowcount == 1
+    conn.close()
+    if changed:
+        logger.info("draft approved by human: %s", email)
+    return changed
 

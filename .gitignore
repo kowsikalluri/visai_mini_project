@@ -3,4 +3,8 @@ __pycache__/
 *.db
 *.log
 .venv/
+venv/
+venv-*/
 .env
+drafts/
+data/*.out

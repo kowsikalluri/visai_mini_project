@@ -1,39 +1,54 @@
-# LeadFlow: synthetic lead cleanup and draft review
+# LeadFlow: synthetic lead cleanup and email review
 
-A small, local demo of a lead-operations workflow. It validates and normalizes a deliberately messy CSV, merges repeated email addresses, mock-enriches the survivors, stores them in SQLite, and drafts emails in `pending_approval` status. It never sends email.
+A local lead-operations demo. It validates a deliberately messy CSV, merges repeated email addresses, mock-enriches the survivors, saves them in SQLite, and asks the OpenAI API to draft a relevant first-touch email for each unique lead. Drafts are saved to one timestamped Markdown file per run and wait for human approval. The app does not send email.
 
 ## Quick start
 
 ```powershell
 cd leadflow
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python generate_data.py
-streamlit run app.py
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Open the local Streamlit URL, then select **Run pipeline**. The bundled `data/leads.csv` contains 102 fully synthetic rows (88 base leads, 12 repeated leads, and 2 invalid records). Recreate it at any time with `python generate_data.py`.
+Add your API key to `.env`:
 
-## What it demonstrates
+```text
+OPENAI_API_KEY=your-key-here
+OPENAI_MODEL=gpt-4.1-mini
+```
 
-- **Validation:** trims fields, normalizes casing and phones, checks email, and cleans website URLs.
-- **Duplicate handling:** groups by normalized email and fills blank fields from repeated rows.
-- **Enrichment:** deterministic mock function assigns a broad industry segment and email domain.
-- **Storage:** SQLite `leads` and `failures` tables in `data/leads.db`.
-- **Drafts:** optional OpenAI Responses API (`OPENAI_API_KEY`) or local fallback. Every stored draft has `email_status = pending_approval`.
-- **Observability:** structured log messages and row-level failure records in SQLite; application logs in `leadflow.log`.
-- **Dashboard:** input count, stored leads, duplicate count, failures, draft previews, and rejection details.
+Then run:
 
-To enable the optional LLM, set `OPENAI_API_KEY` in the environment before starting Streamlit. Set `OPENAI_MODEL` to override the default. If the API fails, the pipeline logs the error and uses a clearly marked fallback draft.
+```powershell
+.\.venv\Scripts\python.exe generate_data.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
 
-## Notes and limitations
+Open the local Streamlit URL and choose **Run pipeline**. The bundled `data/leads.csv` contains 102 synthetic rows (88 base leads, 12 repeated leads, and two invalid records). Each unique valid lead results in an OpenAI API request, so a run may incur API usage charges.
 
-All names, companies, and contact details are invented; reserved example/test domains are used. Enrichment is mock data, not a third-party API. Each run rebuilds database rows and failure records from the current CSV. The duplicate count is available for that run in the dashboard session. Review drafts before any real use.
+## Dashboard
+
+- **Overview:** pipeline counts, lead-journey bar chart, email-status donut chart, industry chart, and failure chart.
+- **Draft review:** inspect a lead-specific email, then click **Approve & download .txt** to download that draft and record human approval. Approved drafts can be downloaded again. Approval never sends the email.
+- **Data quality:** browse normalized leads and row-level failures.
+- **Run files:** download the latest timestamped Markdown draft file.
+
+## Workflow details
+
+- **Validation:** trims fields, normalizes names/email/phone, checks required contact fields, and cleans website URLs.
+- **Deduplication:** groups by normalized email and fills blanks from repeated records.
+- **Enrichment:** a deterministic mock function adds a broad industry segment and email domain.
+- **Drafting:** OpenAI Responses API receives only normalized lead fields and mock-enrichment details. The prompt instructs the model to use supplied facts and avoid invented claims. Configure `OPENAI_API_KEY` in `.env`; there is no templated fallback. API errors are logged and stored as failures.
+- **Draft artifacts:** each run creates `drafts/email_drafts_<UTC timestamp>.md`, containing every successful draft, recipient/context, approval status, and any generation errors. Drafts are excluded from Git by `.gitignore` because they contain lead data.
+- **Storage:** SQLite `data/leads.db` stores leads, `pending_approval`/`approved` status, run metrics, and failures. A new run rebuilds the lead and failure tables from the current CSV.
+- **Logging:** application events are written to `leadflow.log`.
+
+All sample names, companies, and contacts are invented; reserved example/test domains are used. Enrichment is mock data, not a third-party API. Approval is recorded for review only; sending remains a separate manual step.
 
 ## GitHub
 
-Create an empty repository on GitHub, then run from this directory:
+From this directory, initialize a repository and push it to a new GitHub repository:
 
 ```powershell
 git init
